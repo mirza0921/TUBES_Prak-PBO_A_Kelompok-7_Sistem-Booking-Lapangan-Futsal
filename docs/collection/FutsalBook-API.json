@@ -1,0 +1,89 @@
+{
+  "info": {
+    "name": "FutsalBook API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api/v1"
+    },
+    {
+      "key": "admin_token",
+      "value": ""
+    },
+    {
+      "key": "user_token",
+      "value": ""
+    },
+    {
+      "key": "booking_id",
+      "value": "1"
+    },
+    {
+      "key": "field_id",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Register",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Customer Baru\", \"email\": \"baru@example.com\", \"password\": \"Password123\"}"
+        }
+      }
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"customer1@futsalbook.test\", \"password\": \"Customer123!\"}"
+        }
+      }
+    },
+    {
+      "name": "List Fields",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/fields"
+      }
+    },
+    {
+      "name": "Create Booking",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/bookings",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"field_id\": 1, \"booking_date\": \"2027-01-10\", \"start_time\": \"10:00\", \"end_time\": \"12:00\"}"
+        }
+      }
+    },
+    {
+      "name": "My Bookings",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/bookings",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user_token}}"
+          }
+        ]
+      }
+    }
+  ]
+}

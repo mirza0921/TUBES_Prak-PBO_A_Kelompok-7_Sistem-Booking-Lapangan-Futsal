@@ -1,0 +1,9 @@
+
+/vendor/
+.env
+vendor/
+.env
+/bootstrap/cache/*
+!/bootstrap/cache/.gitignore
+/storage/logs/*
+!/storage/logs/.gitignore

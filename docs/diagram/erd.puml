@@ -1,0 +1,113 @@
+
+@startuml FutsalBook_ERD
+
+title FutsalBook API - Entity Relationship Diagram
+
+skinparam backgroundColor #41414B
+skinparam shadowing false
+skinparam linetype ortho
+skinparam defaultFontName Arial
+skinparam defaultFontColor #222222
+
+skinparam entity {
+    BackgroundColor #FFFFFF
+    BorderColor #333333
+    FontColor #222222
+    AttributeFontColor #222222
+}
+
+skinparam ArrowColor #FFFFFF
+skinparam note {
+    BackgroundColor #FFF2A8
+    BorderColor #D6C56A
+    FontColor #222222
+}
+
+entity "users" as users {
+    * id : bigint <<PK>>
+    --
+    name : varchar(255)
+    email : varchar(255) <<UNIQUE>>
+    phone : varchar(30)
+    email_verified_at : timestamp
+    password : varchar(255)
+    role : string
+    remember_token : varchar(100)
+    created_at : timestamp
+    updated_at : timestamp
+}
+
+entity "personal_access_tokens" as tokens {
+    * id : bigint <<PK>>
+    --
+    tokenable_type : varchar(255)
+    tokenable_id : bigint
+    name : varchar(255)
+    token : varchar(64) <<UNIQUE>>
+    abilities : text
+    last_used_at : timestamp
+    expires_at : timestamp
+    created_at : timestamp
+    updated_at : timestamp
+}
+
+entity "fields" as fields {
+    * id : bigint <<PK>>
+    --
+    name : varchar(255)
+    field_code : varchar(50) <<UNIQUE>>
+    description : text
+    field_type : string
+    capacity : unsigned int
+    price_per_hour : decimal
+    opening_time : time
+    closing_time : time
+    status : string
+    created_at : timestamp
+    updated_at : timestamp
+}
+
+entity "bookings" as bookings {
+    * id : bigint <<PK>>
+    --
+    booking_code : varchar <<UNIQUE>>
+    user_id : bigint <<FK>>
+    field_id : bigint <<FK>>
+    booking_date : date
+    start_time : time
+    end_time : time
+    duration : unsigned int
+    total_price : decimal
+    booking_status : string
+    payment_status : string
+    notes : text
+    created_at : timestamp
+    updated_at : timestamp
+}
+
+entity "payments" as payments {
+    * id : bigint <<PK>>
+    --
+    booking_id : bigint <<FK, UNIQUE>>
+    payment_code : varchar <<UNIQUE>>
+    payment_method : string
+    amount : decimal
+    payment_status : string
+    paid_at : timestamp
+    created_at : timestamp
+    updated_at : timestamp
+}
+
+' RELASI ANTAR TABEL
+
+users ||--o{ bookings : user_id
+
+fields ||--o{ bookings : field_id
+
+bookings ||--o| payments : booking_id
+
+users ||..o{ tokens : tokenable_id
+
+
+
+@enduml

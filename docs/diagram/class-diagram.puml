@@ -1,0 +1,115 @@
+
+@startuml FutsalBook_Class_Diagram
+
+title Class Diagram - FutsalBook API
+
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam linetype ortho
+skinparam class {
+    BackgroundColor #F5F5F5
+    BorderColor #777777
+    FontColor #222222
+    ArrowColor #555555
+}
+skinparam defaultFontName Arial
+skinparam defaultFontColor #222222
+skinparam classAttributeIconSize 0
+
+class User {
+    - id: int
+    - name: string
+    - email: string
+    - phone: string
+    - password: string
+    - role: enum
+    --
+    + register(): User
+    + login(): Token
+    + logout(): void
+    + detailUser(): User
+    + updateProfile(): User
+    + viewBookings(): Collection
+}
+
+class Field {
+    - id: int
+    - name: string
+    - field_code: string
+    - description: string
+    - field_type: string
+    - capacity: int
+    - price_per_hour: decimal
+    - opening_time: time
+    - closing_time: time
+    - status: enum
+    --
+    + createField(): Field
+    + detailField(): Field
+    + updateField(): Field
+    + deleteField(): void
+    + checkAvailability(): bool
+    + getAvailableFields(): Collection
+}
+
+class Booking {
+    - id: int
+    - booking_code: string
+    - user_id: int
+    - field_id: int
+    - booking_date: date
+    - start_time: time
+    - end_time: time
+    - duration: int
+    - total_price: decimal
+    - booking_status: enum
+    - payment_status: enum
+    --
+    + createBooking(): Booking
+    + detailBooking(): Booking
+    + updateBookingStatus(): Booking
+    + cancelBooking(): Booking
+    + calculateTotalPrice(): decimal
+    + checkSchedule(): bool
+}
+
+class Payment {
+    - id: int
+    - booking_id: int
+    - payment_code: string
+    - payment_method: enum
+    - amount: decimal
+    - payment_status: enum
+    - paid_at: datetime
+    --
+    + submitPayment(): Payment
+    + detailPayment(): Payment
+    + verifyPayment(): Payment
+    + rejectPayment(): Payment
+    + updatePaymentStatus(): Payment
+}
+
+class PersonalAccessToken {
+    - id: int
+    - tokenable_type: string
+    - tokenable_id: int
+    - name: string
+    - token: string
+    - abilities: text
+    --
+    + createToken(): Token
+    + deleteToken(): void
+    + validateToken(): bool
+}
+
+' RELASI ANTAR CLASS
+
+User "1" -- "0..*" Booking : membuat
+
+Field "1" -- "0..*" Booking : dipesan
+
+Booking "1" -- "0..1" Payment : memiliki
+
+User "1" -- "0..*" PersonalAccessToken : memiliki
+
+@enduml
