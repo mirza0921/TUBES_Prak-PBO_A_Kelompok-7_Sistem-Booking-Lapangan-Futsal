@@ -1,0 +1,97 @@
+@startuml
+title Class Diagram - Booking Lapangan Futsal
+
+interface HargaInterface {
+  +hitungHarga(durasi: int): int
+  +namaTarif(): string
+}
+
+abstract class AbstractTarif {
+  #hargaPerJam: int
+  #hargaDasar(durasi: int): int
+}
+class TarifWeekday
+class TarifWeekend
+AbstractTarif <|-- TarifWeekday
+AbstractTarif <|-- TarifWeekend
+HargaInterface <|.. TarifWeekday
+HargaInterface <|.. TarifWeekend
+
+class RincianBiaya {
+  -tarif: HargaInterface
+  +total(durasi: int): int
+  +namaTarif(): string
+}
+RincianBiaya *-- HargaInterface : composition
+
+interface BookingRepositoryInterface {
+  +semua()
+  +cari(id: int): Booking
+  +cariLapangan(id: int): Lapangan
+  +adaBentrok(lapanganId, tanggal, jamMulai, durasi): bool
+  +simpan(data: array): Booking
+  +simpanStatus(booking, status): Booking
+}
+class BookingRepository
+BookingRepositoryInterface <|.. BookingRepository
+
+class BookingService {
+  -repository: BookingRepositoryInterface
+  +buat(data: array): Booking
+  +batal(id: int): Booking
+  +semua()
+}
+BookingService o--> BookingRepositoryInterface : constructor DI
+BookingService ..> RincianBiaya
+
+class BookingController {
+  -service: BookingService
+  +index()
+  +store()
+  +batal(id)
+}
+class LapanganController
+BookingController o--> BookingService : constructor DI
+
+enum StatusBooking {
+  Menunggu
+  Dibatalkan
+  Selesai
+  +label(): string
+  +bisaDibatalkan(): bool
+}
+
+class Lapangan {
+  nama, jenis, harga_per_jam
+}
+class Pelanggan {
+  nama, no_hp
+}
+class Booking {
+  tanggal, jam_mulai, durasi, total_harga
+}
+Booking --> StatusBooking
+Booking "*" --> "1" Lapangan
+Booking "*" --> "1" Pelanggan
+Lapangan "1" --> "*" Booking
+Pelanggan "1" --> "*" Booking
+
+class DurasiTidakValidException {
+  +durasi: int
+  +maksimal: int
+}
+class JadwalBentrokException {
+  +lapanganId: int
+  +tanggal: string
+  +jamMulai: int
+}
+class BookingTidakBisaDibatalkanException {
+  +status: StatusBooking
+}
+RuntimeException <|-- DurasiTidakValidException
+RuntimeException <|-- JadwalBentrokException
+RuntimeException <|-- BookingTidakBisaDibatalkanException
+BookingService ..> DurasiTidakValidException
+BookingService ..> JadwalBentrokException
+BookingService ..> BookingTidakBisaDibatalkanException
+@enduml

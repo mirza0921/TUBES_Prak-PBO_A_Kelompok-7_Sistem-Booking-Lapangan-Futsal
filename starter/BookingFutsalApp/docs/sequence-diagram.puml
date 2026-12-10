@@ -1,0 +1,40 @@
+@startuml
+title Sequence Diagram - Buat Booking
+
+actor Client
+participant "BookingController" as C
+participant "BookingService" as S
+participant "BookingRepository" as R
+participant "RincianBiaya" as RB
+database "Database" as DB
+
+Client -> C : POST /api/booking/create
+C -> C : validate(request)
+C -> S : buat(data)
+
+alt durasi tidak valid
+  S --> C : throw DurasiTidakValidException
+  C --> Client : 422 Unprocessable
+else durasi valid
+  S -> R : adaBentrok(lapangan, tanggal, jam, durasi)
+  R -> DB : SELECT bookings
+  DB --> R : hasil
+  R --> S : bool
+  alt jadwal bentrok
+    S --> C : throw JadwalBentrokException
+    C --> Client : 409 Conflict
+  else jadwal tersedia
+    S -> R : cariLapangan(id)
+    R --> S : Lapangan
+    S -> RB : new RincianBiaya(harga, tanggal)
+    S -> RB : total(durasi)
+    RB --> S : total_harga
+    S -> R : simpan(data)
+    R -> DB : INSERT bookings
+    DB --> R : Booking
+    R --> S : Booking
+    S --> C : Booking
+    C --> Client : 201 Created
+  end
+end
+@enduml
